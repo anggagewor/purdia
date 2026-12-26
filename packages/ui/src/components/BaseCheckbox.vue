@@ -52,7 +52,7 @@ const variantClasses: Record<CheckboxVariant, string> = {
 }
 
 const boxClasses = computed(() => [
-  'relative w-4 h-4 shrink-0 rounded border-2 transition-colors duration-150 flex items-center justify-center',
+  'peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 relative w-4 h-4 shrink-0 rounded border-2 transition-colors duration-150 flex items-center justify-center',
   isChecked.value || props.indeterminate
     ? variantClasses[props.variant]
     : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-800',
@@ -69,7 +69,7 @@ const boxClasses = computed(() => [
       :checked="isChecked"
       :disabled="disabled"
       :indeterminate="indeterminate"
-      class="sr-only"
+      class="peer sr-only"
       @change="handleChange"
     />
     <span :class="boxClasses">

@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from '@lucide/vue'
+import { useField } from './field-key'
+import { trapTab } from './useDialogFocus'
+import { useFloating } from './useFloating'
 
 export type PickerMode = 'date' | 'time' | 'datetime' | 'range'
 
@@ -32,7 +35,11 @@ const emit = defineEmits<{
 const isOpen = ref(false)
 const containerRef = ref<HTMLElement>()
 const triggerRef = ref<HTMLElement>()
-const dropdownStyle = ref<Record<string, string>>({})
+const popupRef = ref<HTMLElement>()
+const dropdownStyle = useFloating(triggerRef, popupRef)
+const { id, labelId, describedBy, invalid } = useField(props)
+// The one day in the grid that Tab reaches; arrow keys move it.
+const focusedDate = ref('')
 
 // Calendar state
 const viewYear = ref(new Date().getFullYear())
@@ -188,7 +195,7 @@ function selectDay(iso: string) {
       }
       rangeSelecting.value = 'start'
       emit('update:modelValue', [rangeStart.value, rangeEnd.value])
-      isOpen.value = false
+      close()
     }
     return
   }
@@ -200,7 +207,7 @@ function selectDay(iso: string) {
     emit('update:modelValue', datetime)
   } else {
     emit('update:modelValue', iso)
-    isOpen.value = false
+    close()
   }
 }
 
@@ -210,27 +217,64 @@ function confirmDateTime() {
     val?.slice(0, 10) || toISODate(viewYear.value, viewMonth.value, new Date().getDate())
   const datetime = `${datePart}T${padZero(hours.value)}:${padZero(minutes.value)}:00`
   emit('update:modelValue', datetime)
-  isOpen.value = false
+  close()
 }
 
 function setTimeOnly() {
   const time = `${padZero(hours.value)}:${padZero(minutes.value)}:00`
   emit('update:modelValue', time)
-  isOpen.value = false
+  close()
 }
 
-function prevMonth() {
-  if (viewMonth.value === 0) {
-    viewYear.value--
-    viewMonth.value = 11
-  } else viewMonth.value--
+function setFocusedDate(date: Date) {
+  focusedDate.value = toISODate(date.getFullYear(), date.getMonth(), date.getDate())
+  viewYear.value = date.getFullYear()
+  viewMonth.value = date.getMonth()
 }
 
-function nextMonth() {
-  if (viewMonth.value === 11) {
-    viewYear.value++
-    viewMonth.value = 0
-  } else viewMonth.value++
+function shiftMonth(months: number) {
+  const day = parseDate(focusedDate.value)?.getDate() ?? 1
+  const lastDay = new Date(viewYear.value, viewMonth.value + months + 1, 0).getDate()
+  setFocusedDate(new Date(viewYear.value, viewMonth.value + months, Math.min(day, lastDay)))
+}
+
+function focusDay() {
+  nextTick(() =>
+    popupRef.value?.querySelector<HTMLElement>(`[data-date="${focusedDate.value}"]`)?.focus(),
+  )
+}
+
+const DAY_STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7,
+  ArrowDown: 7,
+}
+
+function handleGridKeydown(e: KeyboardEvent) {
+  const step = DAY_STEPS[e.key]
+  if (step) {
+    const date = parseDate(focusedDate.value)
+    if (!date) return
+    date.setDate(date.getDate() + step)
+    setFocusedDate(date)
+  } else if (e.key === 'PageUp' || e.key === 'PageDown') {
+    shiftMonth(e.key === 'PageUp' ? -1 : 1)
+  } else {
+    return
+  }
+  e.preventDefault()
+  focusDay()
+}
+
+function handlePopupKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    e.stopPropagation() // do not also close a surrounding modal
+    close()
+    return
+  }
+  trapTab(e, popupRef.value)
 }
 
 function clear() {
@@ -243,21 +287,16 @@ function clear() {
   }
 }
 
-function updatePosition() {
-  if (!triggerRef.value) return
-  const rect = triggerRef.value.getBoundingClientRect()
-  dropdownStyle.value = {
-    position: 'fixed',
-    top: `${rect.bottom + 4}px`,
-    left: `${rect.left}px`,
-    zIndex: '9999',
-  }
+/** Close and hand focus back to the trigger. */
+function close() {
+  isOpen.value = false
+  triggerRef.value?.focus()
 }
 
 function open() {
-  if (props.disabled) return
+  if (props.disabled || isOpen.value) return
   isOpen.value = true
-  updatePosition()
+  let shown = new Date()
 
   // Sync view to current value
   const val =
@@ -271,8 +310,7 @@ function open() {
   } else if (val) {
     const d = parseDate(val)
     if (d) {
-      viewYear.value = d.getFullYear()
-      viewMonth.value = d.getMonth()
+      shown = d
       if (props.mode === 'datetime') {
         hours.value = d.getHours()
         minutes.value = d.getMinutes()
@@ -285,23 +323,24 @@ function open() {
     rangeStart.value = rv?.[0] || ''
     rangeEnd.value = rv?.[1] || ''
   }
+
+  setFocusedDate(shown)
+  if (props.mode === 'time') nextTick(() => popupRef.value?.querySelector('input')?.focus())
+  else focusDay()
 }
 
 function handleClickOutside(e: MouseEvent) {
   if (containerRef.value && !containerRef.value.contains(e.target as Node)) {
-    const portal = document.querySelector('[data-datepicker-portal]')
-    if (portal && portal.contains(e.target as Node)) return
+    if (popupRef.value?.contains(e.target as Node)) return
     isOpen.value = false
   }
 }
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  window.addEventListener('scroll', updatePosition, true)
 })
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
-  window.removeEventListener('scroll', updatePosition, true)
 })
 
 const sizeClasses: Record<string, string> = {
@@ -313,20 +352,36 @@ const sizeClasses: Record<string, string> = {
 
 <template>
   <div ref="containerRef" class="flex flex-col gap-1">
-    <label v-if="label" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{
-      label
-    }}</label>
+    <label
+      v-if="label"
+      :id="`${id}-label`"
+      :for="id"
+      class="text-sm font-medium text-gray-700 dark:text-gray-300"
+      >{{ label }}</label
+    >
 
     <!-- Trigger -->
     <div
+      :id="id"
       ref="triggerRef"
-      class="flex items-center gap-2 border border-gray-300 rounded-md bg-white cursor-pointer transition-all duration-150 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-100 dark:bg-gray-800 dark:border-gray-600 dark:focus-within:ring-primary-900/30"
+      role="combobox"
+      aria-haspopup="dialog"
+      :aria-expanded="isOpen"
+      :aria-labelledby="labelId"
+      :aria-describedby="describedBy"
+      :aria-invalid="invalid || undefined"
+      :aria-disabled="disabled || undefined"
+      :tabindex="disabled ? -1 : 0"
+      class="outline-none flex items-center gap-2 border border-gray-300 rounded-md bg-white cursor-pointer transition-all duration-150 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-100 dark:bg-gray-800 dark:border-gray-600 dark:focus-within:ring-primary-900/30"
       :class="[
         sizeClasses[size],
         disabled ? 'opacity-50 cursor-not-allowed' : '',
-        error ? 'border-red-500!' : '',
+        invalid ? 'border-red-500!' : '',
       ]"
       @click="open"
+      @keydown.self.enter.prevent="open"
+      @keydown.self.space.prevent="open"
+      @keydown.self.down.prevent="open"
     >
       <Calendar class="w-4 h-4 text-gray-400 shrink-0" />
       <span v-if="displayValue" class="flex-1 text-gray-800 truncate dark:text-gray-200">{{
@@ -358,7 +413,11 @@ const sizeClasses: Record<string, string> = {
       >
         <div
           v-if="isOpen"
+          ref="popupRef"
           data-datepicker-portal
+          role="dialog"
+          :aria-label="label || 'Choose date'"
+          @keydown="handlePopupKeydown"
           :style="dropdownStyle"
           class="bg-white border border-gray-200 rounded-xl shadow-lg p-4 w-[18rem] dark:bg-gray-800 dark:border-gray-700"
         >
@@ -429,7 +488,8 @@ const sizeClasses: Record<string, string> = {
               <button
                 type="button"
                 class="p-1 rounded hover:bg-gray-100 cursor-pointer"
-                @click="prevMonth"
+                aria-label="Previous month"
+                @click="shiftMonth(-1)"
               >
                 <ChevronLeft class="w-4 h-4 text-gray-600" />
               </button>
@@ -439,7 +499,8 @@ const sizeClasses: Record<string, string> = {
               <button
                 type="button"
                 class="p-1 rounded hover:bg-gray-100 cursor-pointer"
-                @click="nextMonth"
+                aria-label="Next month"
+                @click="shiftMonth(1)"
               >
                 <ChevronRight class="w-4 h-4 text-gray-600" />
               </button>
@@ -461,12 +522,17 @@ const sizeClasses: Record<string, string> = {
             </div>
 
             <!-- Day grid -->
-            <div class="grid grid-cols-7 gap-0.5">
+            <div class="grid grid-cols-7 gap-0.5" @keydown="handleGridKeydown">
               <button
                 type="button"
                 v-for="(cell, idx) in calendarDays"
                 :key="idx"
-                class="w-full aspect-square flex items-center justify-center text-xs rounded-md cursor-pointer transition-colors"
+                :data-date="cell.iso"
+                :aria-label="cell.iso"
+                :aria-pressed="!!isSelected(cell.iso)"
+                :aria-current="isToday(cell.iso) ? 'date' : undefined"
+                :tabindex="cell.iso === focusedDate ? 0 : -1"
+                class="outline-none focus-visible:ring-2 focus-visible:ring-primary-500 w-full aspect-square flex items-center justify-center text-xs rounded-md cursor-pointer transition-colors"
                 :class="[
                   cell.month !== 'current' ? 'text-gray-300' : 'text-gray-700 hover:bg-gray-100',
                   isSelected(cell.iso) ? 'bg-primary-500! text-white! hover:bg-primary-600!' : '',

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch, nextTick } from 'vue'
+import { useField } from './field-key'
 
 export type TextareaVariant = 'default' | 'filled' | 'underlined'
 export type TextareaSize = 'sm' | 'md' | 'lg'
@@ -30,6 +31,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
+const { id, describedBy, invalid } = useField(props)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
 const variantClasses: Record<TextareaVariant, string> = {
@@ -51,7 +53,7 @@ const containerClasses = computed(() => [
   'transition-all duration-150',
   variantClasses[props.variant],
   sizeClasses[props.size],
-  props.error ? 'border-red-500! focus-within:ring-red-100!' : '',
+  invalid.value ? 'border-red-500! focus-within:ring-red-100!' : '',
   props.disabled ? 'opacity-50 cursor-not-allowed' : '',
 ])
 
@@ -78,11 +80,12 @@ watch(
 
 <template>
   <div class="flex flex-col gap-1">
-    <label v-if="label" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{
+    <label v-if="label" :for="id" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{
       label
     }}</label>
     <div :class="containerClasses">
       <textarea
+        :id="id"
         ref="textareaRef"
         :value="modelValue"
         :placeholder="placeholder"
@@ -91,7 +94,8 @@ watch(
         :maxlength="maxlength"
         class="w-full border-none outline-none bg-transparent text-gray-800 font-sans placeholder:text-gray-400 resize-y dark:text-gray-200 dark:placeholder:text-gray-500"
         :class="{ 'resize-none': autosize }"
-        :aria-invalid="error ? 'true' : undefined"
+        :aria-invalid="invalid || undefined"
+        :aria-describedby="describedBy"
         @input="handleInput"
         @focus="resize"
       />

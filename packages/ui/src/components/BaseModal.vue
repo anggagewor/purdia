@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { trapTab, useDialogFocus } from './useDialogFocus'
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
 
@@ -22,28 +23,11 @@ const emit = defineEmits<{
 }>()
 
 const dialogRef = ref<HTMLElement | null>(null)
-let previousActiveElement: HTMLElement | null = null
+const titleId = useId()
+useDialogFocus(() => props.modelValue, dialogRef)
 
 function close() {
   emit('update:modelValue', false)
-}
-
-// ---------------------------------------------------------------------------
-// Focus Trap
-// ---------------------------------------------------------------------------
-
-const FOCUSABLE_SELECTORS = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'textarea:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ')
-
-function getFocusableElements(): HTMLElement[] {
-  if (!dialogRef.value) return []
-  return Array.from(dialogRef.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS))
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -51,56 +35,8 @@ function handleKeydown(e: KeyboardEvent) {
     close()
     return
   }
-
-  if (e.key === 'Tab') {
-    const focusable = getFocusableElements()
-    if (focusable.length === 0) {
-      e.preventDefault()
-      return
-    }
-
-    const first = focusable[0]!
-    const last = focusable[focusable.length - 1]!
-
-    if (e.shiftKey) {
-      if (document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      }
-    } else {
-      if (document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-  }
+  trapTab(e, dialogRef.value)
 }
-
-// Watch open/close to manage focus
-watch(
-  () => props.modelValue,
-  async (isOpen) => {
-    if (isOpen) {
-      previousActiveElement = document.activeElement as HTMLElement | null
-      await nextTick()
-      // Focus the first focusable element, or the dialog itself
-      const focusable = getFocusableElements()
-      if (focusable.length > 0) {
-        focusable[0]!.focus()
-      } else {
-        dialogRef.value?.focus()
-      }
-    } else {
-      // Restore focus to previously focused element
-      previousActiveElement?.focus()
-      previousActiveElement = null
-    }
-  },
-)
-
-onBeforeUnmount(() => {
-  previousActiveElement?.focus()
-})
 
 const sizeClasses: Record<ModalSize, string> = {
   sm: 'max-w-sm',
@@ -128,7 +64,7 @@ const modalClasses = computed(() => [
           ref="dialogRef"
           role="dialog"
           aria-modal="true"
-          :aria-labelledby="title ? 'modal-title' : undefined"
+          :aria-labelledby="title ? titleId : undefined"
           :class="modalClasses"
           tabindex="-1"
           @keydown="handleKeydown"
@@ -137,7 +73,7 @@ const modalClasses = computed(() => [
             v-if="title || closable"
             class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700"
           >
-            <h3 v-if="title" id="modal-title" class="text-lg font-semibold dark:text-gray-100">
+            <h3 v-if="title" :id="titleId" class="text-lg font-semibold dark:text-gray-100">
               {{ title }}
             </h3>
             <button

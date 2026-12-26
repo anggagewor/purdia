@@ -8,6 +8,8 @@ interface Props {
   modelValue: string | number
   value: string | number
   label?: string
+  /** Native group name; radios sharing it move with the arrow keys */
+  name?: string
   disabled?: boolean
   variant?: RadioVariant
   size?: RadioSize
@@ -50,7 +52,7 @@ const sizeClasses: Record<RadioSize, { outer: string; dot: string; label: string
 }
 
 const outerClasses = computed(() => [
-  'relative shrink-0 rounded-full border-2 transition-colors duration-150 flex items-center justify-center',
+  'peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 relative shrink-0 rounded-full border-2 transition-colors duration-150 flex items-center justify-center',
   sizeClasses[props.size].outer,
   isSelected.value ? variantClasses[props.variant] : 'border-gray-300 dark:border-gray-600',
 ])
@@ -63,10 +65,11 @@ const outerClasses = computed(() => [
   >
     <input
       type="radio"
+      :name="name"
       :checked="isSelected"
       :value="value"
       :disabled="disabled"
-      class="sr-only"
+      class="peer sr-only"
       @change="handleChange"
     />
     <span :class="outerClasses">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { trapTab, useDialogFocus } from './useDialogFocus'
 
 export type DrawerPosition = 'left' | 'right'
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
@@ -22,8 +23,18 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
+const drawerRef = ref<HTMLElement | null>(null)
+const titleId = useId()
+useDialogFocus(() => props.modelValue, drawerRef)
+
 function close() {
   emit('update:modelValue', false)
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') close()
+  // Without an overlay the page behind stays usable, so focus may leave.
+  else if (props.overlay) trapTab(e, drawerRef.value)
 }
 
 const sizeClasses: Record<DrawerSize, string> = {
@@ -56,12 +67,26 @@ const enterFromClass = computed(() =>
       <div v-if="modelValue && overlay" class="fixed inset-0 bg-black/50 z-[1000]" @click="close" />
     </Transition>
     <Transition :name="`drawer-${position}`">
-      <div v-if="modelValue" :class="drawerClasses" role="dialog" aria-modal="true">
+      <div
+        v-if="modelValue"
+        ref="drawerRef"
+        :class="drawerClasses"
+        class="outline-none"
+        role="dialog"
+        :aria-modal="overlay"
+        :aria-labelledby="title && !$slots.header ? titleId : undefined"
+        tabindex="-1"
+        @keydown="handleKeydown"
+      >
         <div
           class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700"
         >
           <slot name="header">
-            <h3 v-if="title" class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h3
+              v-if="title"
+              :id="titleId"
+              class="text-lg font-semibold text-gray-900 dark:text-gray-100"
+            >
               {{ title }}
             </h3>
           </slot>

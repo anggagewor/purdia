@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { ChevronDown, X, Search, Loader2 } from '@lucide/vue'
+import { useField } from './field-key'
+import { useFloating } from './useFloating'
 
 export type SelectVariant = 'default' | 'filled' | 'underlined'
 export type SelectSize = 'sm' | 'md' | 'lg'
@@ -57,19 +59,12 @@ const triggerRef = ref<HTMLElement>()
 const searchInputRef = ref<HTMLInputElement>()
 
 // Dropdown positioning (teleported to body)
-const dropdownStyle = ref<Record<string, string>>({})
+const dropdownRef = ref<HTMLElement>()
+const dropdownStyle = useFloating(triggerRef, dropdownRef, { matchWidth: true })
 
-function updateDropdownPosition() {
-  if (!triggerRef.value) return
-  const rect = triggerRef.value.getBoundingClientRect()
-  dropdownStyle.value = {
-    position: 'fixed',
-    top: `${rect.bottom + 4}px`,
-    left: `${rect.left}px`,
-    width: `${rect.width}px`,
-    zIndex: '9999',
-  }
-}
+const { id, labelId, describedBy, invalid } = useField(props)
+const listId = `${id}-list`
+const activeIndex = ref(-1)
 
 // Merged options (local + remote)
 const availableOptions = computed(() => {
@@ -126,8 +121,7 @@ function toggleOption(opt: SelectOption) {
     emit('update:modelValue', current)
   } else {
     emit('update:modelValue', opt.value)
-    isOpen.value = false
-    searchQuery.value = ''
+    close()
   }
 }
 
@@ -144,25 +138,90 @@ function clear() {
 }
 
 function open() {
-  if (props.disabled) return
+  if (props.disabled || isOpen.value) return
   isOpen.value = true
-  updateDropdownPosition()
-  nextTick(() => searchInputRef.value?.focus())
+  activeIndex.value = filteredOptions.value.findIndex((o) => isSelected(o) && !o.disabled)
+  if (activeIndex.value < 0) moveActive(1)
+  nextTick(() => {
+    searchInputRef.value?.focus()
+    scrollToActive()
+  })
 }
+
+/** Close and hand focus back to the trigger. */
+function close() {
+  isOpen.value = false
+  searchQuery.value = ''
+  triggerRef.value?.focus()
+}
+
+function moveActive(step: 1 | -1) {
+  const options = filteredOptions.value
+  let index = activeIndex.value
+  for (let i = 0; i < options.length; i++) {
+    index = (Math.max(index, step === 1 ? -1 : 0) + step + options.length) % options.length
+    if (!options[index]!.disabled) {
+      activeIndex.value = index
+      nextTick(scrollToActive)
+      return
+    }
+  }
+  activeIndex.value = -1
+}
+
+function scrollToActive() {
+  dropdownRef.value?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (!isOpen.value) {
+    if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      open()
+    }
+    return
+  }
+
+  switch (e.key) {
+    case 'ArrowDown':
+    case 'ArrowUp':
+      e.preventDefault()
+      moveActive(e.key === 'ArrowDown' ? 1 : -1)
+      break
+    case ' ':
+      if (props.searchable) return // a space belongs in the search text
+    // falls through
+    case 'Enter': {
+      e.preventDefault()
+      const option = filteredOptions.value[activeIndex.value]
+      if (option) toggleOption(option)
+      break
+    }
+    case 'Escape':
+      e.preventDefault()
+      e.stopPropagation() // do not also close a surrounding modal
+      close()
+      break
+    case 'Tab':
+      close()
+      break
+  }
+}
+
+// Search results changed, so the highlight starts over. Not watching the options
+// themselves: an inline array is a new one on every parent render.
+watch([searchQuery, remoteOptions], () => {
+  if (!isOpen.value) return
+  activeIndex.value = -1
+  moveActive(1)
+})
 
 function handleClickOutside(e: MouseEvent) {
   if (containerRef.value && !containerRef.value.contains(e.target as Node)) {
     // Also check if click is inside the teleported dropdown
-    const dropdown = document.getElementById('select-dropdown-portal')
-    if (dropdown && dropdown.contains(e.target as Node)) return
+    if (dropdownRef.value?.contains(e.target as Node)) return
     isOpen.value = false
     searchQuery.value = ''
-  }
-}
-
-function handleScroll() {
-  if (isOpen.value) {
-    updateDropdownPosition()
   }
 }
 
@@ -190,11 +249,9 @@ watch(searchQuery, (q) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  window.addEventListener('scroll', handleScroll, true)
 })
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
-  window.removeEventListener('scroll', handleScroll, true)
 })
 
 // Styling
@@ -215,11 +272,11 @@ const containerClasses = computed(() => {
   }
 
   return [
-    'flex flex-wrap items-center gap-1 cursor-pointer transition-all duration-150',
+    'flex flex-wrap items-center gap-1 cursor-pointer outline-none transition-all duration-150',
     variants[props.variant],
     sizes[props.size],
     props.size === 'sm' ? 'px-2 py-1' : props.size === 'lg' ? 'px-3 py-2' : 'px-2.5 py-1.5',
-    props.error ? 'border-red-500! focus-within:ring-red-100!' : '',
+    invalid.value ? 'border-red-500! focus-within:ring-red-100!' : '',
     props.disabled ? 'opacity-50 cursor-not-allowed' : '',
   ]
 })
@@ -227,12 +284,32 @@ const containerClasses = computed(() => {
 
 <template>
   <div ref="containerRef" class="flex flex-col gap-1">
-    <label v-if="label" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{
-      label
-    }}</label>
+    <label
+      v-if="label"
+      :id="`${id}-label`"
+      :for="id"
+      class="text-sm font-medium text-gray-700 dark:text-gray-300"
+      >{{ label }}</label
+    >
 
     <!-- Trigger -->
-    <div ref="triggerRef" :class="containerClasses" @click="open">
+    <div
+      :id="id"
+      ref="triggerRef"
+      :class="containerClasses"
+      role="combobox"
+      aria-haspopup="listbox"
+      :aria-expanded="isOpen"
+      :aria-controls="isOpen ? listId : undefined"
+      :aria-labelledby="labelId"
+      :aria-describedby="describedBy"
+      :aria-invalid="invalid || undefined"
+      :aria-disabled="disabled || undefined"
+      :aria-activedescendant="isOpen && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined"
+      :tabindex="disabled ? -1 : 0"
+      @click="open"
+      @keydown.self="handleKeydown"
+    >
       <!-- Tags (multiple) -->
       <template v-if="multiple">
         <span
@@ -296,7 +373,8 @@ const containerClasses = computed(() => {
       >
         <div
           v-if="isOpen"
-          id="select-dropdown-portal"
+          ref="dropdownRef"
+          data-select-portal
           :style="dropdownStyle"
           class="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden dark:bg-gray-800 dark:border-gray-700"
         >
@@ -312,13 +390,25 @@ const containerClasses = computed(() => {
               type="text"
               class="flex-1 text-sm border-none outline-none bg-transparent placeholder:text-gray-400 dark:text-gray-200 dark:placeholder:text-gray-500"
               :placeholder="remote ? 'Type to search...' : 'Search...'"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="true"
+              aria-label="Search options"
+              :aria-controls="listId"
+              :aria-activedescendant="activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined"
               @click.stop
+              @keydown="handleKeydown"
             />
             <Loader2 v-if="isLoading" class="w-4 h-4 text-gray-400 animate-spin shrink-0" />
           </div>
 
           <!-- Options list -->
-          <div class="max-h-60 overflow-y-auto py-1">
+          <div
+            :id="listId"
+            class="max-h-60 overflow-y-auto py-1"
+            role="listbox"
+            :aria-multiselectable="multiple || undefined"
+          >
             <!-- Loading -->
             <div
               v-if="isLoading && filteredOptions.length === 0"
@@ -338,16 +428,23 @@ const containerClasses = computed(() => {
             <!-- Options -->
             <button
               type="button"
-              v-for="opt in filteredOptions"
+              v-for="(opt, index) in filteredOptions"
+              :id="`${listId}-${index}`"
               :key="opt.value"
+              role="option"
+              tabindex="-1"
+              :aria-selected="isSelected(opt)"
+              :data-active="index === activeIndex"
               class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-75"
               :class="[
                 opt.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
                 isSelected(opt)
                   ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
                   : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700',
+                index === activeIndex ? 'ring-1 ring-inset ring-primary-300' : '',
               ]"
               :disabled="opt.disabled"
+              @mousemove="activeIndex = index"
               @click.stop="toggleOption(opt)"
             >
               <!-- Checkbox for multiple -->
