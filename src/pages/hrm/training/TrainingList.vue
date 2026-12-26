@@ -6,9 +6,9 @@ import {
   BaseTable,
   BaseButton,
   BaseBadge,
-  BaseModal,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { Plus, MoreHorizontal, Eye, Edit, Trash2 } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
@@ -187,15 +187,14 @@ function getStatusVariant(status: string): BadgeVariant {
       </div>
     </BaseCard>
 
-    <BaseModal v-model="showDeleteModal" title="Delete Training" size="sm">
-      <p class="text-sm text-gray-600 dark:text-gray-400">
-        Are you sure you want to delete <strong>{{ selected.title }}</strong>? This action cannot be
-        undone.
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Training"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete <strong>{{ selected.title }}</strong>? This action cannot be
+      undone.
+    </BaseConfirmDialog>
   </div>
 </template>

@@ -10,6 +10,7 @@ import {
   BaseSelect,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { Plus, MoreHorizontal, Edit, Trash2, Key } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
@@ -250,16 +251,16 @@ function getGroupColor(group: string) {
     </BaseModal>
 
     <!-- Delete Modal -->
-    <BaseModal v-model="showDeleteModal" title="Delete Permission" size="sm">
-      <p class="text-sm text-gray-600">
-        Are you sure you want to delete
-        <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">{{ selectedPermission.name }}</code
-        >? Roles using this permission will lose access.
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Permission"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete
+      <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded dark:bg-gray-700">{{
+        selectedPermission.name
+      }}</code>? Roles using this permission will lose access.
+    </BaseConfirmDialog>
   </div>
 </template>

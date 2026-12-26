@@ -4,9 +4,9 @@ import {
   BaseTable,
   BaseButton,
   BaseBadge,
-  BaseModal,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -140,15 +140,14 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
     </BaseCard>
 
     <!-- Delete Modal -->
-    <BaseModal v-model="showDeleteModal" title="Delete Role" size="sm">
-      <p class="text-sm text-gray-600">
-        Are you sure you want to delete role <strong>{{ selectedRole.name }}</strong>? Users with
-        this role will lose their permissions.
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Role"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete role <strong>{{ selectedRole.name }}</strong>? Users with this
+      role will lose their permissions.
+    </BaseConfirmDialog>
   </div>
 </template>

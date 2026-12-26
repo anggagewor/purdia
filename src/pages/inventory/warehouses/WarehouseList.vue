@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { BaseCard, BaseTable, BaseButton, BaseBadge, BaseModal, DropdownButton } from '@purdia/ui'
+import {
+  BaseCard,
+  BaseTable,
+  BaseButton,
+  BaseBadge,
+  DropdownButton,
+  BaseConfirmDialog,
+} from '@purdia/ui'
 import { Plus, MoreHorizontal, Edit, Trash2, MapPin } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
 import type { DropdownItem } from '@purdia/ui'
@@ -131,14 +138,13 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
       </BaseTable>
     </BaseCard>
 
-    <BaseModal v-model="showDeleteModal" title="Delete Warehouse" size="sm">
-      <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selected.name }}</strong>?
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Warehouse"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete <strong>{{ selected.name }}</strong>?
+    </BaseConfirmDialog>
   </div>
 </template>

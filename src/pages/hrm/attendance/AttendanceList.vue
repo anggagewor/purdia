@@ -6,9 +6,9 @@ import {
   BaseTable,
   BaseButton,
   BaseBadge,
-  BaseModal,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { Plus, MoreHorizontal, Edit, Trash2 } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
@@ -192,15 +192,14 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
       </div>
     </BaseCard>
 
-    <BaseModal v-model="showDeleteModal" title="Delete Record" size="sm">
-      <p class="text-sm text-gray-600 dark:text-gray-400">
-        Are you sure you want to delete attendance record for
-        <strong>{{ selected.employee }}</strong>?
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Record"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete attendance record for
+      <strong>{{ selected.employee }}</strong>?
+    </BaseConfirmDialog>
   </div>
 </template>

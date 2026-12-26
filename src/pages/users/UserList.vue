@@ -11,6 +11,7 @@ import {
   BaseSelect,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { Plus, MoreHorizontal, Eye, Edit, Trash2, Upload } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
@@ -311,15 +312,14 @@ function getRoleVariant(role: string) {
     </BaseModal>
 
     <!-- Delete Modal -->
-    <BaseModal v-model="showDeleteModal" title="Delete User" size="sm">
-      <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selectedUser.name }}</strong>? This action cannot
-        be undone.
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete User"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete <strong>{{ selectedUser.name }}</strong>? This action cannot
+      be undone.
+    </BaseConfirmDialog>
   </div>
 </template>

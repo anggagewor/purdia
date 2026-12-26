@@ -6,9 +6,9 @@ import {
   BaseTable,
   BaseButton,
   BaseBadge,
-  BaseModal,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { Plus, MoreHorizontal, Eye, Edit, Trash2, ShoppingCart } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
@@ -191,14 +191,13 @@ function getStatusVariant(status: string): BadgeVariant {
       </div>
     </BaseCard>
 
-    <BaseModal v-model="showDeleteModal" title="Delete Purchase Order" size="sm">
-      <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selected.poNumber }}</strong>?
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Purchase Order"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete <strong>{{ selected.poNumber }}</strong>?
+    </BaseConfirmDialog>
   </div>
 </template>

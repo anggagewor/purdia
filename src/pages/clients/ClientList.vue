@@ -7,9 +7,9 @@ import {
   BaseButton,
   BaseBadge,
   BaseAvatar,
-  BaseModal,
   BasePagination,
   DropdownButton,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import { Plus, MoreHorizontal, Eye, Edit, Trash2, Building2, User, Upload } from '@lucide/vue'
 import type { TableColumn } from '@purdia/ui'
@@ -208,15 +208,14 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
     </BaseCard>
 
     <!-- Delete Modal -->
-    <BaseModal v-model="showDeleteModal" title="Delete Client" size="sm">
-      <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selectedClient.name }}</strong>? All associated
-        contacts will also be removed.
-      </p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="showDeleteModal = false">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteModal"
+      title="Delete Client"
+      confirm-text="Delete"
+      @confirm="showDeleteModal = false"
+    >
+      Are you sure you want to delete <strong>{{ selectedClient.name }}</strong>? All associated
+      contacts will also be removed.
+    </BaseConfirmDialog>
   </div>
 </template>

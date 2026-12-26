@@ -2,7 +2,15 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import draggable from 'vuedraggable'
-import { BaseButton, BaseModal, BaseInput, BaseSelect, BaseBadge, BaseAvatar } from '@purdia/ui'
+import {
+  BaseButton,
+  BaseModal,
+  BaseInput,
+  BaseSelect,
+  BaseBadge,
+  BaseAvatar,
+  BaseConfirmDialog,
+} from '@purdia/ui'
 import {
   Plus,
   MoreHorizontal,
@@ -483,13 +491,13 @@ function getPriorityColor(priority: string) {
     </BaseModal>
 
     <!-- Delete Column Modal -->
-    <BaseModal v-model="showDeleteColumn" title="Delete Column" size="sm">
-      <p class="text-sm text-gray-600">Are you sure? All tasks in this column will be removed.</p>
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="showDeleteColumn = false">Cancel</BaseButton>
-        <BaseButton variant="danger" size="sm" @click="confirmDeleteColumn">Delete</BaseButton>
-      </template>
-    </BaseModal>
+    <BaseConfirmDialog
+      v-model="showDeleteColumn"
+      title="Delete Column"
+      confirm-text="Delete"
+      @confirm="confirmDeleteColumn"
+      message="Are you sure? All tasks in this column will be removed."
+    />
 
     <!-- Add Task Modal -->
     <BaseModal v-model="showAddTask" title="Add Task" size="md">
