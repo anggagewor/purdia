@@ -3,8 +3,7 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
-  // vitest bundles its own vite, so the plugin types do not line up
-  plugins: [vue() as never],
+  plugins: [vue()],
   test: {
     globals: true,
     environment: 'node',
