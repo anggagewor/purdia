@@ -313,8 +313,8 @@ function getRoleVariant(role: string) {
     <!-- Delete Modal -->
     <BaseModal v-model="showDeleteModal" title="Delete User" size="sm">
       <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selectedUser.name }}</strong
-        >? This action cannot be undone.
+        Are you sure you want to delete <strong>{{ selectedUser.name }}</strong>? This action cannot
+        be undone.
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

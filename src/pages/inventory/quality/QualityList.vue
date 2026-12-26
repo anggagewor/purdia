@@ -214,8 +214,7 @@ function getStatusVariant(status: string): BadgeVariant {
 
     <BaseModal v-model="showDeleteModal" title="Delete Inspection" size="sm">
       <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selected.inspectionNo }}</strong
-        >?
+        Are you sure you want to delete <strong>{{ selected.inspectionNo }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

@@ -18,9 +18,15 @@ const localStorageMock = (() => {
   let store: Record<string, string> = {}
   return {
     getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => { store[key] = value },
-    removeItem: (key: string) => { delete store[key] },
-    clear: () => { store = {} },
+    setItem: (key: string, value: string) => {
+      store[key] = value
+    },
+    removeItem: (key: string) => {
+      delete store[key]
+    },
+    clear: () => {
+      store = {}
+    },
   }
 })()
 Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock })
@@ -76,7 +82,9 @@ describe('@purdia/http', () => {
     })
 
     it('should throw for unconfigured service', () => {
-      expect(() => useHttp('nonexistent')).toThrow('[http] Service "nonexistent" is not configured.')
+      expect(() => useHttp('nonexistent')).toThrow(
+        '[http] Service "nonexistent" is not configured.',
+      )
     })
   })
 
@@ -85,7 +93,9 @@ describe('@purdia/http', () => {
       vi.mocked(crypto.secureGet).mockResolvedValue('my-token')
 
       const instance = useHttp('main')
-      const mockAdapter = vi.fn().mockResolvedValue({ data: { data: 'ok' }, status: 200, headers: {} })
+      const mockAdapter = vi
+        .fn()
+        .mockResolvedValue({ data: { data: 'ok' }, status: 200, headers: {} })
       instance.defaults.adapter = mockAdapter
 
       await instance.get('/test')
@@ -98,7 +108,9 @@ describe('@purdia/http', () => {
       vi.mocked(crypto.secureGet).mockResolvedValue(null)
 
       const instance = useHttp('main')
-      const mockAdapter = vi.fn().mockResolvedValue({ data: { data: 'ok' }, status: 200, headers: {} })
+      const mockAdapter = vi
+        .fn()
+        .mockResolvedValue({ data: { data: 'ok' }, status: 200, headers: {} })
       instance.defaults.adapter = mockAdapter
 
       await instance.get('/test')
@@ -111,7 +123,9 @@ describe('@purdia/http', () => {
       vi.mocked(crypto.secureGet).mockResolvedValue(null)
 
       const instance = useHttp('main')
-      const mockAdapter = vi.fn().mockResolvedValue({ data: { data: 'ok' }, status: 200, headers: {} })
+      const mockAdapter = vi
+        .fn()
+        .mockResolvedValue({ data: { data: 'ok' }, status: 200, headers: {} })
       instance.defaults.adapter = mockAdapter
 
       await instance.get('/test')

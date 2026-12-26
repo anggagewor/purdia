@@ -21,7 +21,9 @@ describe('useApi', () => {
   describe('execute', () => {
     it('should set loading=true during request and false after', async () => {
       let resolve: (v: any) => void
-      const promise = new Promise((r) => { resolve = r })
+      const promise = new Promise((r) => {
+        resolve = r
+      })
 
       const { loading, execute } = useApi(() => promise)
 

@@ -246,8 +246,8 @@ function getStatusLabel(status: string) {
 
     <BaseModal v-model="showDeleteModal" title="Delete Product" size="sm">
       <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selectedProduct.name }}</strong
-        >? This action cannot be undone.
+        Are you sure you want to delete <strong>{{ selectedProduct.name }}</strong>? This action
+        cannot be undone.
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

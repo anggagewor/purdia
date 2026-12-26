@@ -237,9 +237,7 @@ function getPostIcon(type: string) {
             class="px-4 pt-3 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400"
           >
             <Repeat2 class="w-3.5 h-3.5" />
-            <span
-              >Shared from <strong>{{ post.sharedFrom }}</strong></span
-            >
+            <span>Shared from <strong>{{ post.sharedFrom }}</strong></span>
           </div>
           <div
             v-if="post.type === 'announcement'"

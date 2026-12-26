@@ -295,7 +295,10 @@ function sendEmail() {
               ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 font-medium'
               : ''
           "
-          @click="currentFolder = folder.id; selectedEmail = null"
+          @click="
+            currentFolder = folder.id;
+            selectedEmail = null
+          "
         >
           <template #icon-left><component :is="folder.icon" class="w-4 h-4" /></template>
           <span class="flex-1 text-left">{{ folder.label }}</span>
@@ -493,8 +496,7 @@ function sendEmail() {
           <div class="py-6">
             <pre
               class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-sans leading-relaxed"
-              >{{ selectedEmail.body }}</pre
-            >
+              >{{ selectedEmail.body }}</pre>
           </div>
 
           <!-- Attachment indicator -->

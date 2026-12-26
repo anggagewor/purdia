@@ -183,8 +183,8 @@ function getStatusVariant(status: string): BadgeVariant {
 
     <BaseModal v-model="showDeleteModal" title="Delete Job Posting" size="sm">
       <p class="text-sm text-gray-600 dark:text-gray-400">
-        Are you sure you want to delete <strong>{{ selected.position }}</strong
-        >? This action cannot be undone.
+        Are you sure you want to delete <strong>{{ selected.position }}</strong>? This action cannot
+        be undone.
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

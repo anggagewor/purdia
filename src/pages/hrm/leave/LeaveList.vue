@@ -184,8 +184,7 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
     <BaseModal v-model="showDeleteModal" title="Delete Leave Request" size="sm">
       <p class="text-sm text-gray-600 dark:text-gray-400">
         Are you sure you want to delete leave request for
-        <strong>{{ selected.employee }}</strong
-        >?
+        <strong>{{ selected.employee }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

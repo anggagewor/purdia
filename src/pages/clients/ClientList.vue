@@ -210,8 +210,8 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
     <!-- Delete Modal -->
     <BaseModal v-model="showDeleteModal" title="Delete Client" size="sm">
       <p class="text-sm text-gray-600">
-        Are you sure you want to delete <strong>{{ selectedClient.name }}</strong
-        >? All associated contacts will also be removed.
+        Are you sure you want to delete <strong>{{ selectedClient.name }}</strong>? All associated
+        contacts will also be removed.
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

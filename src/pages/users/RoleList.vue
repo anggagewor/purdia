@@ -142,8 +142,8 @@ function handleAction(item: DropdownItem, row: Record<string, unknown>) {
     <!-- Delete Modal -->
     <BaseModal v-model="showDeleteModal" title="Delete Role" size="sm">
       <p class="text-sm text-gray-600">
-        Are you sure you want to delete role <strong>{{ selectedRole.name }}</strong
-        >? Users with this role will lose their permissions.
+        Are you sure you want to delete role <strong>{{ selectedRole.name }}</strong>? Users with
+        this role will lose their permissions.
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

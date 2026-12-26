@@ -179,8 +179,7 @@ function statusVariant(s: string) {
 
     <BaseModal v-model="showDeleteModal" title="Delete Quotation" size="sm">
       <p class="text-sm text-gray-600 dark:text-gray-400">
-        Are you sure you want to delete <strong>{{ selected.number }}</strong
-        >?
+        Are you sure you want to delete <strong>{{ selected.number }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

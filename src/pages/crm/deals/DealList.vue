@@ -195,8 +195,7 @@ function stageVariant(stage: string) {
 
     <BaseModal v-model="showDeleteModal" title="Delete Deal" size="sm">
       <p class="text-sm text-gray-600 dark:text-gray-400">
-        Are you sure you want to delete <strong>{{ selected.name }}</strong
-        >?
+        Are you sure you want to delete <strong>{{ selected.name }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Cancel</BaseButton>

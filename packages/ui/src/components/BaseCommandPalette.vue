@@ -211,8 +211,7 @@ onUnmounted(() => {
                     ><template v-for="(part, i) in splitMatches(item.label)" :key="i"
                       ><mark v-if="i % 2" class="bg-yellow-200 dark:bg-yellow-800 rounded px-0.5">{{
                         part
-                      }}</mark
-                      ><template v-else>{{ part }}</template></template
+                      }}</mark><template v-else>{{ part }}</template></template
                     ></span
                   >
                   <kbd
