@@ -8,6 +8,7 @@ import {
   BaseSelect,
   BaseAvatar,
   BasePagination,
+  BaseConfirmDialog,
 } from '@purdia/ui'
 import {
   Search,
@@ -810,6 +811,19 @@ function voidOrder(orderId: string) {
   }
 }
 
+const showVoidConfirm = ref(false)
+const orderToVoid = ref<HeldOrder | null>(null)
+
+function askVoid(order: HeldOrder) {
+  orderToVoid.value = order
+  showVoidConfirm.value = true
+}
+
+function confirmVoid() {
+  if (orderToVoid.value) voidOrder(orderToVoid.value.id)
+  showVoidConfirm.value = false
+}
+
 function resetCart() {
   cart.value = []
   globalDiscount.value = 0
@@ -898,6 +912,19 @@ function acceptQrOrder(order: QrOrder) {
 
 function rejectQrOrder(order: QrOrder) {
   posStore.rejectOrder(order.id)
+}
+
+const showRejectConfirm = ref(false)
+const orderToReject = ref<QrOrder | null>(null)
+
+function askReject(order: QrOrder) {
+  orderToReject.value = order
+  showRejectConfirm.value = true
+}
+
+function confirmReject() {
+  if (orderToReject.value) rejectQrOrder(orderToReject.value)
+  showRejectConfirm.value = false
 }
 
 function openQrOrders() {
@@ -1670,7 +1697,7 @@ const numpadLabel = computed(() => {
             <BaseButton variant="primary" size="sm" class="flex-1" @click="recallOrder(order.id)">
               <Play class="w-3.5 h-3.5" /> Lanjutkan
             </BaseButton>
-            <BaseButton variant="danger" size="sm" @click="voidOrder(order.id)">
+            <BaseButton variant="danger" size="sm" @click="askVoid(order)">
               <Trash2 class="w-3.5 h-3.5" /> Void
             </BaseButton>
           </div>
@@ -1755,12 +1782,33 @@ const numpadLabel = computed(() => {
             <BaseButton variant="success" size="sm" class="flex-1" @click="acceptQrOrder(order)">
               Accept & Masukkan ke Meja
             </BaseButton>
-            <BaseButton variant="danger" size="sm" @click="rejectQrOrder(order)">
-              Reject
-            </BaseButton>
+            <BaseButton variant="danger" size="sm" @click="askReject(order)"> Reject </BaseButton>
           </div>
         </div>
       </div>
     </BaseModal>
+
+    <!-- After the panels above, so these open on top of them -->
+    <BaseConfirmDialog
+      v-model="showVoidConfirm"
+      title="Void order?"
+      confirm-text="Void"
+      cancel-text="Batal"
+      @confirm="confirmVoid"
+    >
+      <strong>{{ orderToVoid?.label }}</strong> ({{ orderToVoid?.id }}) senilai
+      <strong>{{ formatRp(orderToVoid?.subtotal ?? 0) }}</strong> akan dihapus dan tidak bisa
+      dikembalikan.
+    </BaseConfirmDialog>
+    <BaseConfirmDialog
+      v-model="showRejectConfirm"
+      title="Tolak order QR?"
+      confirm-text="Reject"
+      cancel-text="Batal"
+      @confirm="confirmReject"
+    >
+      Order dari <strong>{{ orderToReject?.customerName }}</strong> senilai
+      <strong>{{ formatRp(orderToReject?.subtotal ?? 0) }}</strong> akan ditolak.
+    </BaseConfirmDialog>
   </div>
 </template>
