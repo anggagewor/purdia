@@ -33,13 +33,20 @@ import { BaseButton, BaseCard, BaseInput } from '@purdia/ui'
 | `BaseBreadcrumb`        | Navigation breadcrumbs             |
 | `BaseButton`            | Buttons with variants and sizes    |
 | `BaseCard`              | Content card container             |
+| `BaseCheckboxGroup`     | Checkbox list bound to an array    |
+| `BaseConfirmDialog`     | Confirmation before an action      |
+| `BaseCurrencyInput`     | Formatted money input              |
 | `BaseDatePicker`        | Date, time, and range picker       |
+| `BaseDescriptionList`   | Label and value pairs              |
 | `BaseEditor`            | Rich text editor (Tiptap)          |
 | `BaseFileUpload`        | File upload with drag & drop       |
+| `BaseFormField`         | Label, hint and error wrapper      |
 | `BaseInput`             | Text input fields                  |
 | `BaseModal`             | Dialog/modal windows               |
+| `BaseOtpInput`          | Verification code input            |
 | `BasePagination`        | Pagination controls                |
 | `BaseProgress`          | Progress bars                      |
+| `BaseRadioGroup`        | Radio list bound to one value      |
 | `BaseSelect`            | Dropdown select with search        |
 | `BaseSkeleton`          | Loading skeleton placeholders      |
 | `BaseTable`             | Data table with sort & search      |
