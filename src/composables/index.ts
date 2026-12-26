@@ -1,8 +1,10 @@
-export { useApi, type UseApiReturn, type UseApiOptions } from './useApi'
 export {
+  useApi,
+  type UseApiReturn,
+  type UseApiOptions,
   usePagination,
   type UsePaginationReturn,
   type UsePaginationOptions,
   type PaginationParams,
-} from './usePagination'
+} from '@purdia/composables'
 export { useToast } from '@purdia/toast'

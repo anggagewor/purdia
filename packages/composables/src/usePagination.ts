@@ -116,8 +116,14 @@ export function usePagination<T>(
   // Internal fetcher
   const { data, loading, error } = useApi<T[]>(async () => [] as T[], { initialData: [] })
 
+  // Only the newest request may write state; older responses can arrive later.
+  let latest = 0
+  let requestedPage = initialPage
+
   async function fetchWithMeta(): Promise<void> {
+    const id = ++latest
     const params = buildParams()
+    requestedPage = currentPage.value
     try {
       loading.value = true
       error.value = null
@@ -129,16 +135,18 @@ export function usePagination<T>(
         response = await httpGet<T[]>(endpoint, { params })
       }
 
+      if (id !== latest) return
       data.value = response.data
       if (response.meta) {
         meta.value = response.meta
       }
       onSuccess?.(response.data)
     } catch (err) {
+      if (id !== latest) return
       error.value = err as ApiError
       onError?.(err as ApiError)
     } finally {
-      loading.value = false
+      if (id === latest) loading.value = false
     }
   }
 
@@ -155,6 +163,11 @@ export function usePagination<T>(
   // Derived
   const totalPages = computed(() => meta.value.last_page)
   const totalItems = computed(() => meta.value.total)
+
+  // Page changed through v-model; goToPage() and friends have already fetched it
+  watch(currentPage, (page) => {
+    if (page !== requestedPage) fetchWithMeta()
+  })
 
   // Watch perPage — reset to page 1 and refetch
   watch(perPage, () => {

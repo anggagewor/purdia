@@ -55,7 +55,11 @@ export function useApi<T>(
   const loading = ref(false)
   const error = shallowRef<ApiError | null>(null) as ShallowRef<ApiError | null>
 
+  // Only the newest request may write state; older responses can arrive later.
+  let latest = 0
+
   async function execute(...args: unknown[]): Promise<T | null> {
+    const id = ++latest
     loading.value = true
     error.value = null
 
@@ -68,20 +72,21 @@ export function useApi<T>(
           ? (result as { data: T }).data
           : (result as T)
 
-      data.value = resolved
+      if (id === latest) data.value = resolved
       onSuccess?.(resolved)
       return resolved
     } catch (err) {
       const apiError = err as ApiError
-      error.value = apiError
+      if (id === latest) error.value = apiError
       onError?.(apiError)
       return null
     } finally {
-      loading.value = false
+      if (id === latest) loading.value = false
     }
   }
 
   function reset() {
+    latest++
     data.value = initialData
     loading.value = false
     error.value = null
