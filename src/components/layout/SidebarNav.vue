@@ -172,6 +172,9 @@ const menuItems: MenuItem[] = [
           { icon: Sliders, label: 'Slider', to: '/examples/slider' },
           { icon: Star, label: 'Rating', to: '/examples/rating' },
           { icon: Palette, label: 'Color Picker', to: '/examples/color-picker' },
+          { icon: FormInput, label: 'Form Field', to: '/examples/form-field' },
+          { icon: DollarSign, label: 'Currency Input', to: '/examples/currency-input' },
+          { icon: Key, label: 'OTP Input', to: '/examples/otp-input' },
         ],
       },
       {
@@ -197,6 +200,7 @@ const menuItems: MenuItem[] = [
           { icon: Key, label: 'Kbd', to: '/examples/kbd' },
           { icon: CircleUser, label: 'Avatar Group', to: '/examples/avatar-group' },
           { icon: Bell, label: 'Notifications', to: '/examples/notification-list' },
+          { icon: ListTodo, label: 'Description List', to: '/examples/description-list' },
         ],
       },
       {
@@ -214,6 +218,7 @@ const menuItems: MenuItem[] = [
         label: 'Overlay & Layout',
         children: [
           { icon: Layers, label: 'Modal', to: '/examples/modal' },
+          { icon: AlertOctagon, label: 'Confirm Dialog', to: '/examples/confirm-dialog' },
           { icon: LayoutDashboard, label: 'Grid', to: '/examples/grid' },
           { icon: PanelRight, label: 'Drawer', to: '/examples/drawer' },
           { icon: MessageSquare, label: 'Tooltip', to: '/examples/tooltip' },

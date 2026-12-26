@@ -207,6 +207,31 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/examples/NumberInputExample.vue'),
   },
   {
+    path: '/examples/form-field',
+    name: 'example-form-field',
+    component: () => import('@/pages/examples/FormFieldExample.vue'),
+  },
+  {
+    path: '/examples/currency-input',
+    name: 'example-currency-input',
+    component: () => import('@/pages/examples/CurrencyInputExample.vue'),
+  },
+  {
+    path: '/examples/otp-input',
+    name: 'example-otp-input',
+    component: () => import('@/pages/examples/OtpInputExample.vue'),
+  },
+  {
+    path: '/examples/description-list',
+    name: 'example-description-list',
+    component: () => import('@/pages/examples/DescriptionListExample.vue'),
+  },
+  {
+    path: '/examples/confirm-dialog',
+    name: 'example-confirm-dialog',
+    component: () => import('@/pages/examples/ConfirmDialogExample.vue'),
+  },
+  {
     path: '/examples/tree-view',
     name: 'example-tree-view',
     component: () => import('@/pages/examples/TreeViewExample.vue'),

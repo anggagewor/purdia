@@ -17,6 +17,11 @@ import {
   Calendar,
   Navigation,
   Upload,
+  FormInput,
+  DollarSign,
+  Key,
+  ListTodo,
+  AlertOctagon,
 } from '@lucide/vue'
 
 const components = [
@@ -140,6 +145,36 @@ const components = [
     icon: TextCursorInput,
     description:
       'Rich text editor dengan toolbar, formatting, link, image, code block, dan lainnya.',
+  },
+  {
+    label: 'Form Field',
+    to: '/examples/form-field',
+    icon: FormInput,
+    description: 'Label, hint, and error wrapper for any control.',
+  },
+  {
+    label: 'Currency Input',
+    to: '/examples/currency-input',
+    icon: DollarSign,
+    description: 'Formatted money input with a numeric value.',
+  },
+  {
+    label: 'OTP Input',
+    to: '/examples/otp-input',
+    icon: Key,
+    description: 'Verification code entry with paste and autofill.',
+  },
+  {
+    label: 'Description List',
+    to: '/examples/description-list',
+    icon: ListTodo,
+    description: 'Label and value pairs for detail pages.',
+  },
+  {
+    label: 'Confirm Dialog',
+    to: '/examples/confirm-dialog',
+    icon: AlertOctagon,
+    description: 'Confirmation before a destructive action.',
   },
 ]
 </script>

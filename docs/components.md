@@ -10,7 +10,7 @@ All components are published as `@purdia/ui` with full TypeScript props, variant
 | Card | default, bordered, elevated, flat + flush mode |
 | Table | default, striped, bordered + searchable, sortable, expandable |
 | Badge | primary, secondary, success, warning, danger, info |
-| Input | default, filled, underlined |
+| Input | default, filled, underlined + revealable password |
 | Select | single, multiple, remote/ajax, searchable, clearable |
 | Modal | sm, md, lg, xl, full |
 | Alert | info, success, warning, danger |
@@ -50,6 +50,13 @@ All components are published as `@purdia/ui` with full TypeScript props, variant
 | Command Palette | search, groups, keyboard navigation |
 | Context Menu | right-click, icons, shortcuts, dividers |
 | Notification List | read/unread states, dismiss, group actions |
+| Form Field | label, required, hint, error for any control |
+| Currency Input | currency, locale, decimals |
+| OTP Input | sm, md, lg + any length, paste, SMS autofill |
+| Description List | stacked, inline + 1-3 columns, value slots |
+| Confirm Dialog | primary, warning, danger + loading |
+| Radio Group | vertical, inline + label, hint, error |
+| Checkbox Group | vertical, inline + label, hint, error |
 
 ## Pattern Pages
 

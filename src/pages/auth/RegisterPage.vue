@@ -66,6 +66,7 @@ async function handleRegister() {
           <BaseInput
             v-model="password"
             type="password"
+            revealable
             label="Password"
             placeholder="Minimal 8 karakter"
           />
@@ -73,6 +74,7 @@ async function handleRegister() {
           <BaseInput
             v-model="passwordConfirmation"
             type="password"
+            revealable
             label="Konfirmasi Password"
             placeholder="Ulangi password"
           />

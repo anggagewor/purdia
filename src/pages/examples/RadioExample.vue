@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BaseRadio, BaseCard } from '@purdia/ui'
+import { BaseRadio, BaseRadioGroup, BaseCard } from '@purdia/ui'
 
 const basicChoice = ref('option1')
 const variantChoice = ref('primary')
 const sizeChoice = ref('md')
 const disabledChoice = ref('enabled')
+const shipping = ref<string | number>('regular')
+const shippingOptions = [
+  { label: 'Reguler', value: 'regular' },
+  { label: 'Ekspres', value: 'express' },
+  { label: 'Ambil sendiri (tutup)', value: 'pickup', disabled: true },
+]
 </script>
 
 <template>
@@ -57,6 +63,16 @@ const disabledChoice = ref('enabled')
           label="Disabled option"
         />
       </div>
+    </BaseCard>
+
+    <BaseCard>
+      <template #header><h4 class="font-semibold">Group</h4></template>
+      <BaseRadioGroup
+        v-model="shipping"
+        label="Pengiriman"
+        hint="Tombol panah pindah pilihan."
+        :options="shippingOptions"
+      />
     </BaseCard>
 
     <BaseCard variant="flat">

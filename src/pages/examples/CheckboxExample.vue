@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BaseCheckbox, BaseCard } from '@purdia/ui'
+import { BaseCheckbox, BaseCheckboxGroup, BaseCard } from '@purdia/ui'
 
 const single = ref(false)
 const fruits = ref<string[]>(['apple'])
@@ -10,6 +10,12 @@ const warning = ref(true)
 const danger = ref(true)
 const disabled = ref(true)
 const indeterminate = ref(false)
+const channels = ref<(string | number)[]>(['email'])
+const channelOptions = [
+  { label: 'Email', value: 'email' },
+  { label: 'WhatsApp', value: 'wa' },
+  { label: 'SMS', value: 'sms' },
+]
 </script>
 
 <template>
@@ -67,6 +73,17 @@ const indeterminate = ref(false)
           label="Select all (indeterminate)"
         />
       </div>
+    </BaseCard>
+
+    <BaseCard>
+      <template #header><h4 class="font-semibold">Group</h4></template>
+      <BaseCheckboxGroup
+        v-model="channels"
+        label="Kirim notifikasi lewat"
+        inline
+        :options="channelOptions"
+        :error="channels.length ? undefined : 'Pilih minimal satu.'"
+      />
     </BaseCard>
 
     <BaseCard variant="flat">

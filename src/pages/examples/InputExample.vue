@@ -68,6 +68,13 @@ const errorValue = ref('invalid data')
       </div>
     </BaseCard>
 
+    <BaseCard>
+      <template #header><h4 class="font-semibold">Revealable password</h4></template>
+      <div class="max-w-md">
+        <BaseInput v-model="password" type="password" revealable label="Password" :icon="Lock" />
+      </div>
+    </BaseCard>
+
     <BaseCard variant="flat">
       <template #header><h4 class="font-semibold">Usage</h4></template>
       <pre

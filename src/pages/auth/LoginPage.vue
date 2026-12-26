@@ -55,7 +55,13 @@ async function handleLogin() {
 
           <BaseInput v-model="email" type="email" label="Email" placeholder="nama@email.com" />
 
-          <BaseInput v-model="password" type="password" label="Password" placeholder="••••••••" />
+          <BaseInput
+            v-model="password"
+            type="password"
+            revealable
+            label="Password"
+            placeholder="••••••••"
+          />
 
           <div class="flex items-center justify-between">
             <BaseCheckbox v-model="rememberMe" label="Ingat saya" />
