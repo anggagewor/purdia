@@ -105,29 +105,10 @@ function scrollToActive() {
   })
 }
 
-function highlightMatch(label: string): string {
-  // Escape HTML entities first to prevent XSS from label content
-  const escaped = label
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-
-  if (!query.value) return escaped
-
-  // Escape the query for safe regex usage, then also escape its HTML representation
-  // so we match against the already-escaped label text
-  const escapedQuery = escapeRegex(query.value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-
-  const regex = new RegExp(`(${escapedQuery})`, 'gi')
-  return escaped.replace(
-    regex,
-    '<mark class="bg-yellow-200 dark:bg-yellow-800 rounded px-0.5">$1</mark>',
-  )
+/** Split a label around the matches; odd parts are the matches. */
+function splitMatches(label: string): string[] {
+  if (!query.value) return [label]
+  return label.split(new RegExp(`(${escapeRegex(query.value)})`, 'gi'))
 }
 
 function escapeRegex(str: string): string {
@@ -226,7 +207,14 @@ onUnmounted(() => {
                     :is="item.icon"
                     class="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500"
                   />
-                  <span class="flex-1 truncate" v-html="highlightMatch(item.label)" />
+                  <span class="flex-1 truncate"
+                    ><template v-for="(part, i) in splitMatches(item.label)" :key="i"
+                      ><mark v-if="i % 2" class="bg-yellow-200 dark:bg-yellow-800 rounded px-0.5">{{
+                        part
+                      }}</mark
+                      ><template v-else>{{ part }}</template></template
+                    ></span
+                  >
                   <kbd
                     v-if="item.shortcut"
                     class="ml-auto text-[0.625rem] text-gray-400 font-mono dark:text-gray-500"

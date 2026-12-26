@@ -135,6 +135,7 @@ const sizeClasses: Record<DropdownSize, string> = {
 <template>
   <div ref="dropdownRef" class="relative inline-block">
     <button
+      type="button"
       ref="triggerRef"
       class="inline-flex items-center justify-center gap-2 font-medium rounded-md cursor-pointer transition-all duration-150 select-none focus:outline-none focus:ring-2"
       :class="[
@@ -173,6 +174,7 @@ const sizeClasses: Record<DropdownSize, string> = {
           <template v-for="(item, index) in items" :key="index">
             <div v-if="item.divider" class="h-px bg-gray-100 my-1 dark:bg-gray-700" />
             <button
+              type="button"
               v-else
               class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-100"
               :class="[

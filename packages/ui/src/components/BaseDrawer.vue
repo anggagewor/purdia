@@ -66,6 +66,7 @@ const enterFromClass = computed(() =>
             </h3>
           </slot>
           <button
+            type="button"
             class="text-2xl text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded p-1 leading-none cursor-pointer dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700"
             aria-label="Close drawer"
             @click="close"

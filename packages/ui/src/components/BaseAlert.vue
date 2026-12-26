@@ -43,6 +43,7 @@ const classes = computed(() => [
       <slot />
     </div>
     <button
+      type="button"
       v-if="dismissible"
       class="text-xl leading-none opacity-60 hover:opacity-100 cursor-pointer"
       @click="emit('dismiss')"

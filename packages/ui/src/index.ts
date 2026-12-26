@@ -76,7 +76,13 @@ export type {
 export type { DrawerPosition, DrawerSize } from './components/BaseDrawer.vue'
 export type { EditorVariant, EditorSize } from './components/BaseEditor.vue'
 export type { EmptyStateSize } from './components/BaseEmptyState.vue'
-export type { FileUploadVariant, FileUploadSize, UploadFile } from './components/BaseFileUpload.vue'
+export type {
+  FileUploadVariant,
+  FileUploadSize,
+  UploadFile,
+  UploadContext,
+  Uploader,
+} from './components/BaseFileUpload.vue'
 export type { InputVariant, InputSize } from './components/BaseInput.vue'
 export type { ModalSize } from './components/BaseModal.vue'
 export type { NotificationItem } from './components/BaseNotificationList.vue'

@@ -137,14 +137,11 @@ const modalClasses = computed(() => [
             v-if="title || closable"
             class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700"
           >
-            <h3
-              v-if="title"
-              id="modal-title"
-              class="text-lg font-semibold dark:text-gray-100"
-            >
+            <h3 v-if="title" id="modal-title" class="text-lg font-semibold dark:text-gray-100">
               {{ title }}
             </h3>
             <button
+              type="button"
               v-if="closable"
               class="text-2xl text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded p-1 leading-none cursor-pointer dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700"
               @click="close"

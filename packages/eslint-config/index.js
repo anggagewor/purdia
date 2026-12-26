@@ -72,6 +72,7 @@ export default [
         cancelAnimationFrame: 'readonly',
         queueMicrotask: 'readonly',
         AbortController: 'readonly',
+        AbortSignal: 'readonly',
         // Node (for config files, vitest, etc.)
         process: 'readonly',
         __dirname: 'readonly',

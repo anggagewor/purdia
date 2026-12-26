@@ -242,6 +242,7 @@ const containerClasses = computed(() => {
         >
           {{ opt.label }}
           <button
+            type="button"
             class="hover:text-primary-900 cursor-pointer dark:hover:text-primary-100"
             @click.stop="removeTag(opt.value)"
             aria-label="Remove"
@@ -267,6 +268,7 @@ const containerClasses = computed(() => {
       <div class="ml-auto flex items-center gap-1 shrink-0 pl-2">
         <!-- Clear button -->
         <button
+          type="button"
           v-if="clearable && selectedValues.length > 0 && !disabled"
           class="text-gray-400 hover:text-gray-600 cursor-pointer dark:hover:text-gray-300"
           @click.stop="clear"
@@ -335,6 +337,7 @@ const containerClasses = computed(() => {
 
             <!-- Options -->
             <button
+              type="button"
               v-for="opt in filteredOptions"
               :key="opt.value"
               class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-75"

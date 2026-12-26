@@ -44,11 +44,16 @@ function decrement() {
 }
 
 function handleInput(event: Event) {
+  // Out-of-range values are left alone while typing: "2" may become "25".
+  const value = (event.target as HTMLInputElement).valueAsNumber
+  if (value === clamp(value)) emit('update:modelValue', value)
+}
+
+function handleChange(event: Event) {
   const target = event.target as HTMLInputElement
-  const value = Number(target.value)
-  if (!isNaN(value)) {
-    emit('update:modelValue', clamp(value))
-  }
+  const value = isNaN(target.valueAsNumber) ? props.modelValue : clamp(target.valueAsNumber)
+  target.value = String(value)
+  if (value !== props.modelValue) emit('update:modelValue', value)
 }
 
 const canDecrement = computed(() => props.min === undefined || props.modelValue > props.min)
@@ -111,6 +116,7 @@ const variantClasses: Record<NumberInputVariant, string> = {
         :class="sizeClasses[size].input"
         :aria-label="label || 'Number input'"
         @input="handleInput"
+        @change="handleChange"
       />
 
       <!-- Increment button -->

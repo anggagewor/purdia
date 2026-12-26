@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import {
   Upload,
   X,
@@ -27,7 +27,18 @@ export interface UploadFile {
   error?: string
 }
 
+export interface UploadContext {
+  /** Report progress, 0-100 */
+  onProgress: (percent: number) => void
+  /** Aborted when the user cancels or replaces the file */
+  signal: AbortSignal
+}
+
+export type Uploader = (file: File, context: UploadContext) => Promise<unknown>
+
 interface Props {
+  /** Sends one file to the backend. Without it, progress is simulated. */
+  uploader?: Uploader
   variant?: FileUploadVariant
   size?: FileUploadSize
   accept?: string
@@ -60,6 +71,7 @@ const emit = defineEmits<{
 
 const files = ref<UploadFile[]>([])
 const isDragging = ref(false)
+const controllers = new Map<string, AbortController>()
 const inputRef = ref<HTMLInputElement | null>(null)
 
 function generateId() {
@@ -105,6 +117,7 @@ function addFiles(fileList: FileList | null) {
   const newFiles = Array.from(fileList)
 
   if (!props.multiple && newFiles.length > 0) {
+    abortAll()
     files.value = []
   }
 
@@ -113,22 +126,17 @@ function addFiles(fileList: FileList | null) {
   }
 
   for (const file of newFiles) {
-    const error = validateFile(file)
-    const uploadFile: UploadFile = {
+    files.value.push({
       id: generateId(),
       file,
       name: file.name,
       size: file.size,
       type: file.type,
       progress: 0,
-      status: error ? 'error' : 'pending',
-      error: error ?? undefined,
-    }
-    files.value.push(uploadFile)
-
-    if (!error) {
-      simulateUpload(uploadFile)
-    }
+      status: 'pending',
+    })
+    // Read it back: only the reactive copy updates the template.
+    startUpload(files.value[files.value.length - 1]!)
   }
 
   emit('upload', files.value)
@@ -136,6 +144,46 @@ function addFiles(fileList: FileList | null) {
   // Reset input
   if (inputRef.value) inputRef.value.value = ''
 }
+
+async function startUpload(uploadFile: UploadFile) {
+  uploadFile.progress = 0
+  uploadFile.error = validateFile(uploadFile.file) ?? undefined
+  if (uploadFile.error) {
+    uploadFile.status = 'error'
+    return
+  }
+  if (!props.uploader) {
+    simulateUpload(uploadFile)
+    return
+  }
+
+  const controller = new AbortController()
+  const { signal } = controller
+  controllers.set(uploadFile.id, controller)
+  uploadFile.status = 'uploading'
+  try {
+    await props.uploader(uploadFile.file, {
+      signal,
+      onProgress: (percent) => {
+        if (!signal.aborted) uploadFile.progress = percent
+      },
+    })
+    if (signal.aborted) return
+    uploadFile.progress = 100
+    uploadFile.status = 'success'
+  } catch (err) {
+    if (signal.aborted) return
+    uploadFile.status = 'error'
+    uploadFile.error = (err as { message?: string } | null)?.message || 'Upload gagal'
+  }
+}
+
+function abortAll() {
+  controllers.forEach((controller) => controller.abort())
+  controllers.clear()
+}
+
+onBeforeUnmount(abortAll)
 
 function simulateUpload(uploadFile: UploadFile) {
   uploadFile.status = 'uploading'
@@ -154,11 +202,13 @@ function simulateUpload(uploadFile: UploadFile) {
 }
 
 function removeFile(uploadFile: UploadFile) {
+  controllers.get(uploadFile.id)?.abort()
   files.value = files.value.filter((f) => f.id !== uploadFile.id)
   emit('remove', uploadFile)
 }
 
 function cancelFile(uploadFile: UploadFile) {
+  controllers.get(uploadFile.id)?.abort()
   uploadFile.status = 'error'
   uploadFile.error = 'Dibatalkan'
   uploadFile.progress = 0
@@ -166,10 +216,7 @@ function cancelFile(uploadFile: UploadFile) {
 }
 
 function retryFile(uploadFile: UploadFile) {
-  uploadFile.status = 'pending'
-  uploadFile.error = undefined
-  uploadFile.progress = 0
-  simulateUpload(uploadFile)
+  startUpload(uploadFile)
 }
 
 function openFilePicker() {

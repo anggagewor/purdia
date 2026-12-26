@@ -151,6 +151,7 @@ const navBorderClasses = computed(() => {
     <!-- Tab Navigation -->
     <nav :class="[navClasses, navBorderClasses]" role="tablist">
       <button
+        type="button"
         v-for="tab in tabs"
         :key="tab.key"
         :class="tabClasses(tab)"

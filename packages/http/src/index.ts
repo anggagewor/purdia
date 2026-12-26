@@ -373,10 +373,12 @@ export function upload<T = unknown>(
   url: string,
   formData: FormData,
   onProgress?: (percent: number) => void,
+  cfg?: AxiosRequestConfig,
 ) {
   return getHttp()
     .post<ApiResponse<T>>(url, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      ...cfg,
+      headers: { ...cfg?.headers, 'Content-Type': 'multipart/form-data' },
       onUploadProgress: (e) => {
         if (onProgress && e.total) {
           onProgress(Math.round((e.loaded / e.total) * 100))

@@ -44,7 +44,8 @@ const emit = defineEmits<{
 }>()
 
 const searchQuery = ref('')
-const expandedRows = ref<Set<number>>(new Set())
+// Keyed by row, not index: sorting and searching move rows around.
+const expandedRows = ref(new WeakSet<Record<string, unknown>>())
 
 const cellPadding = computed(() => (props.compact ? 'px-3 py-2' : 'px-4 py-3'))
 
@@ -101,16 +102,16 @@ const filteredData = computed(() => {
   return result
 })
 
-function toggleRow(index: number) {
-  if (expandedRows.value.has(index)) {
-    expandedRows.value.delete(index)
+function toggleRow(row: Record<string, unknown>) {
+  if (expandedRows.value.has(row)) {
+    expandedRows.value.delete(row)
   } else {
-    expandedRows.value.add(index)
+    expandedRows.value.add(row)
   }
 }
 
-function isExpanded(index: number) {
-  return expandedRows.value.has(index)
+function isExpanded(row: Record<string, unknown>) {
+  return expandedRows.value.has(row)
 }
 </script>
 
@@ -207,7 +208,7 @@ function isExpanded(index: number) {
                 variant === 'striped' && index % 2 === 1 ? 'bg-gray-50 dark:bg-gray-800/50' : '',
                 expandable ? 'cursor-pointer' : '',
               ]"
-              @click="expandable ? toggleRow(index) : undefined"
+              @click="expandable ? toggleRow(row) : undefined"
             >
               <td
                 v-if="expandable"
@@ -217,7 +218,7 @@ function isExpanded(index: number) {
                 ]"
               >
                 <component
-                  :is="isExpanded(index) ? ChevronDown : ChevronRight"
+                  :is="isExpanded(row) ? ChevronDown : ChevronRight"
                   class="w-4 h-4 transition-transform duration-150"
                 />
               </td>
@@ -241,7 +242,7 @@ function isExpanded(index: number) {
               </td>
             </tr>
             <!-- Expanded Row -->
-            <tr v-if="expandable && isExpanded(index)">
+            <tr v-if="expandable && isExpanded(row)">
               <td
                 :colspan="columns.length + 1"
                 class="bg-gray-50 border-b border-gray-100 dark:bg-gray-800/50 dark:border-gray-700"

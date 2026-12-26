@@ -161,8 +161,16 @@ import { BaseCard, BaseFileUpload } from '@purdia/ui'
       <pre
         class="bg-gray-900 text-gray-100 p-4 rounded-lg text-xs leading-relaxed overflow-x-auto"
       ><code>&lt;script setup lang="ts"&gt;
-import BaseFileUpload from '@purdia/ui'
-import type { UploadFile } from '@purdia/ui'
+import { BaseFileUpload } from '@purdia/ui'
+import type { UploadFile, Uploader } from '@purdia/ui'
+import { upload } from '@purdia/http'
+
+// Sambungin ke backend. Tanpa prop uploader, progress cuma simulasi.
+const uploader: Uploader = (file, { onProgress, signal }) =&gt; {
+  const form = new FormData()
+  form.append('file', file)
+  return upload('/files', form, onProgress, { signal })
+}
 
 function onUpload(files: UploadFile[]) {
   console.log('Files:', files)
@@ -187,6 +195,7 @@ function onCancel(file: UploadFile) {
     accept="image/*"
     label="Upload Images"
     hint="Drag & drop or click to select."
+    :uploader="uploader"
     @upload="onUpload"
     @remove="onRemove"
     @cancel="onCancel"
@@ -218,6 +227,14 @@ function onCancel(file: UploadFile) {
             </tr>
           </thead>
           <tbody class="font-mono">
+            <tr class="border-b border-gray-100">
+              <td class="py-2 pr-4 text-primary-600">uploader</td>
+              <td class="py-2 pr-4 text-gray-600">(file, { onProgress, signal }) =&gt; Promise</td>
+              <td class="py-2 pr-4 text-gray-500">—</td>
+              <td class="py-2 text-gray-600 font-sans">
+                Kirim file ke backend (kosong = simulasi)
+              </td>
+            </tr>
             <tr class="border-b border-gray-100">
               <td class="py-2 pr-4 text-primary-600">variant</td>
               <td class="py-2 pr-4 text-gray-600">'input' | 'dropzone' | 'compact'</td>

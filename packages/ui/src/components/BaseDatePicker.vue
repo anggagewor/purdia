@@ -92,7 +92,8 @@ function formatDate(date: Date, fmt: string): string {
 
 function parseDate(str: string): Date | null {
   if (!str) return null
-  const d = new Date(str)
+  // A bare date is parsed as UTC, which is the previous day west of Greenwich.
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(str) ? `${str}T00:00:00` : str)
   return isNaN(d.getTime()) ? null : d
 }
 
@@ -100,13 +101,18 @@ function toISODate(year: number, month: number, day: number): string {
   return `${year}-${padZero(month + 1)}-${padZero(day)}`
 }
 
+function formatRangePart(str: string): string {
+  const d = parseDate(str)
+  return d ? formatDate(d, props.format) : str
+}
+
 // Display value
 const displayValue = computed(() => {
   if (props.mode === 'range') {
     const val = props.modelValue as [string, string] | undefined
     if (!val || (!val[0] && !val[1])) return ''
-    const start = val[0] ? formatDate(new Date(val[0]), props.format) : ''
-    const end = val[1] ? formatDate(new Date(val[1]), props.format) : ''
+    const start = formatRangePart(val[0])
+    const end = formatRangePart(val[1])
     return `${start} → ${end}`
   }
 
@@ -258,12 +264,16 @@ function open() {
     props.mode === 'range'
       ? (props.modelValue as [string, string])?.[0]
       : (props.modelValue as string)
-  if (val) {
+  if (val && props.mode === 'time') {
+    const [h, m] = val.split(':').map(Number)
+    hours.value = h || 0
+    minutes.value = m || 0
+  } else if (val) {
     const d = parseDate(val)
     if (d) {
       viewYear.value = d.getFullYear()
       viewMonth.value = d.getMonth()
-      if (props.mode === 'datetime' || props.mode === 'time') {
+      if (props.mode === 'datetime') {
         hours.value = d.getHours()
         minutes.value = d.getMinutes()
       }
@@ -327,6 +337,7 @@ const sizeClasses: Record<string, string> = {
         (mode === 'time' ? 'Select time' : mode === 'range' ? 'Select range' : 'Select date')
       }}</span>
       <button
+        type="button"
         v-if="clearable && displayValue && !disabled"
         class="text-gray-400 hover:text-gray-600 cursor-pointer"
         @click.stop="clear"
@@ -356,6 +367,7 @@ const sizeClasses: Record<string, string> = {
             <div class="flex items-center justify-center gap-2 py-4">
               <div class="text-center">
                 <button
+                  type="button"
                   class="block mx-auto text-gray-400 hover:text-gray-700 cursor-pointer"
                   @click="hours = (hours + 1) % 24"
                 >
@@ -369,6 +381,7 @@ const sizeClasses: Record<string, string> = {
                   class="w-12 text-center text-2xl font-semibold border border-gray-200 rounded-md py-1 outline-none focus:border-primary-500"
                 />
                 <button
+                  type="button"
                   class="block mx-auto text-gray-400 hover:text-gray-700 cursor-pointer"
                   @click="hours = (hours - 1 + 24) % 24"
                 >
@@ -378,6 +391,7 @@ const sizeClasses: Record<string, string> = {
               <span class="text-2xl font-bold text-gray-400">:</span>
               <div class="text-center">
                 <button
+                  type="button"
                   class="block mx-auto text-gray-400 hover:text-gray-700 cursor-pointer"
                   @click="minutes = (minutes + 1) % 60"
                 >
@@ -391,6 +405,7 @@ const sizeClasses: Record<string, string> = {
                   class="w-12 text-center text-2xl font-semibold border border-gray-200 rounded-md py-1 outline-none focus:border-primary-500"
                 />
                 <button
+                  type="button"
                   class="block mx-auto text-gray-400 hover:text-gray-700 cursor-pointer"
                   @click="minutes = (minutes - 1 + 60) % 60"
                 >
@@ -399,6 +414,7 @@ const sizeClasses: Record<string, string> = {
               </div>
             </div>
             <button
+              type="button"
               class="w-full py-2 text-sm font-medium text-white bg-primary-500 rounded-md hover:bg-primary-600 cursor-pointer"
               @click="setTimeOnly"
             >
@@ -410,13 +426,21 @@ const sizeClasses: Record<string, string> = {
           <template v-else>
             <!-- Month/Year Nav -->
             <div class="flex items-center justify-between mb-3">
-              <button class="p-1 rounded hover:bg-gray-100 cursor-pointer" @click="prevMonth">
+              <button
+                type="button"
+                class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                @click="prevMonth"
+              >
                 <ChevronLeft class="w-4 h-4 text-gray-600" />
               </button>
               <span class="text-sm font-semibold text-gray-800"
                 >{{ MONTHS[viewMonth] }} {{ viewYear }}</span
               >
-              <button class="p-1 rounded hover:bg-gray-100 cursor-pointer" @click="nextMonth">
+              <button
+                type="button"
+                class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                @click="nextMonth"
+              >
                 <ChevronRight class="w-4 h-4 text-gray-600" />
               </button>
             </div>
@@ -439,6 +463,7 @@ const sizeClasses: Record<string, string> = {
             <!-- Day grid -->
             <div class="grid grid-cols-7 gap-0.5">
               <button
+                type="button"
                 v-for="(cell, idx) in calendarDays"
                 :key="idx"
                 class="w-full aspect-square flex items-center justify-center text-xs rounded-md cursor-pointer transition-colors"
@@ -479,6 +504,7 @@ const sizeClasses: Record<string, string> = {
                 </div>
               </div>
               <button
+                type="button"
                 class="w-full mt-3 py-1.5 text-xs font-medium text-white bg-primary-500 rounded-md hover:bg-primary-600 cursor-pointer"
                 @click="confirmDateTime"
               >

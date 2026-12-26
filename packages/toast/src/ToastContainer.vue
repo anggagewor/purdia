@@ -95,6 +95,7 @@ const variantConfig: Record<
           </div>
 
           <button
+            type="button"
             v-if="toast.dismissible"
             class="shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer p-0.5 rounded transition-colors"
             aria-label="Tutup notifikasi"

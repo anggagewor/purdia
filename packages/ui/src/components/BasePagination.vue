@@ -59,21 +59,13 @@ const pages = computed(() => {
   } else {
     range.push(1)
 
-    if (showLeftDots) {
-      range.push('dots')
-    } else {
-      for (let i = 2; i <= current - siblings; i++) range.push(i)
-    }
+    if (showLeftDots) range.push('dots')
 
     const start = Math.max(2, current - siblings)
     const end = Math.min(total - 1, current + siblings)
     for (let i = start; i <= end; i++) range.push(i)
 
-    if (showRightDots) {
-      range.push('dots')
-    } else {
-      for (let i = current + siblings + 1; i < total; i++) range.push(i)
-    }
+    if (showRightDots) range.push('dots')
 
     range.push(total)
   }
@@ -111,6 +103,7 @@ const sizeClasses = computed(() => {
       <!-- Default variant -->
       <template v-if="variant === 'default'">
         <button
+          type="button"
           :disabled="currentPage === 1"
           class="inline-flex items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -129,6 +122,7 @@ const sizeClasses = computed(() => {
             …
           </span>
           <button
+            type="button"
             v-else
             class="inline-flex items-center justify-center rounded-md font-medium cursor-pointer transition-colors"
             :class="[
@@ -145,6 +139,7 @@ const sizeClasses = computed(() => {
         </template>
 
         <button
+          type="button"
           :disabled="currentPage === totalPages"
           class="inline-flex items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -158,6 +153,7 @@ const sizeClasses = computed(() => {
       <!-- Simple variant (prev/next only with page indicator) -->
       <template v-if="variant === 'simple'">
         <button
+          type="button"
           :disabled="currentPage === 1"
           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.text"
@@ -169,6 +165,7 @@ const sizeClasses = computed(() => {
           {{ currentPage }} / {{ totalPages }}
         </span>
         <button
+          type="button"
           :disabled="currentPage === totalPages"
           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.text"
@@ -181,6 +178,7 @@ const sizeClasses = computed(() => {
       <!-- Minimal variant (just arrows) -->
       <template v-if="variant === 'minimal'">
         <button
+          type="button"
           :disabled="currentPage === 1"
           class="inline-flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -190,6 +188,7 @@ const sizeClasses = computed(() => {
           <ChevronsLeft class="w-4 h-4" />
         </button>
         <button
+          type="button"
           :disabled="currentPage === 1"
           class="inline-flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -202,6 +201,7 @@ const sizeClasses = computed(() => {
           {{ currentPage }} of {{ totalPages }}
         </span>
         <button
+          type="button"
           :disabled="currentPage === totalPages"
           class="inline-flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -211,6 +211,7 @@ const sizeClasses = computed(() => {
           <ChevronRight class="w-4 h-4" />
         </button>
         <button
+          type="button"
           :disabled="currentPage === totalPages"
           class="inline-flex items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -224,6 +225,7 @@ const sizeClasses = computed(() => {
       <!-- Jumper variant (prev/next + input to jump to page) -->
       <template v-if="variant === 'jumper'">
         <button
+          type="button"
           :disabled="currentPage === 1"
           class="inline-flex items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
@@ -236,6 +238,7 @@ const sizeClasses = computed(() => {
           Page {{ currentPage }} of {{ totalPages }}
         </span>
         <button
+          type="button"
           :disabled="currentPage === totalPages"
           class="inline-flex items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           :class="sizeClasses.btn"
