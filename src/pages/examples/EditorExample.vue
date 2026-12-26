@@ -2,9 +2,7 @@
 import { ref, defineAsyncComponent } from 'vue'
 import { BaseCard } from '@purdia/ui'
 
-const BaseEditor = defineAsyncComponent(() =>
-  import('@purdia/ui').then((m) => ({ default: m.BaseEditor })),
-)
+const BaseEditor = defineAsyncComponent(() => import('@purdia/ui').then((m) => m.BaseEditor))
 
 const basicContent = ref('<p>Ini adalah contoh editor sederhana. Coba ketik di sini...</p>')
 

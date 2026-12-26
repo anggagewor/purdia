@@ -151,12 +151,32 @@ export const useAuthStore = defineStore('auth', () => {
     secureRemove(getKey('user'))
   }
 
-  async function logout() {
-    await authConfig.onLogout?.()
+  /** Sign out locally only, e.g. when the server already rejected the session. */
+  function clearSession() {
     user.value = null
     token.value = null
     clearStorage()
   }
 
-  return { user, token, isAuthenticated, ready, init, login, register, forgotPassword, logout }
+  /** Rejects if `onLogout` fails, but the local session is always cleared. */
+  async function logout() {
+    try {
+      await authConfig.onLogout?.()
+    } finally {
+      clearSession()
+    }
+  }
+
+  return {
+    user,
+    token,
+    isAuthenticated,
+    ready,
+    init,
+    login,
+    register,
+    forgotPassword,
+    logout,
+    clearSession,
+  }
 })

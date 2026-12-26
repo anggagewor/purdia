@@ -51,10 +51,13 @@ function navigate(path: string) {
   router.push(path)
 }
 
-function logout() {
+async function logout() {
   showUserMenu.value = false
-  auth.logout()
-  router.push({ name: 'login' })
+  try {
+    await auth.logout()
+  } finally {
+    router.push({ name: 'login' })
+  }
 }
 
 onMounted(() => document.addEventListener('click', handleClickOutside))

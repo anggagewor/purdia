@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@purdia/auth'
 import { useThemeStore } from '@/stores/theme'
 import { BaseInput, BaseButton, BaseCheckbox, BaseAlert } from '@purdia/ui'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 const themeStore = useThemeStore()
 
@@ -25,7 +26,9 @@ async function handleLogin() {
   try {
     await auth.login(email.value, password.value)
     themeStore.loadForUser()
-    router.push({ name: 'dashboard' })
+    // In-app paths only: browsers read "//host" and "/\host" as another site.
+    const redirect = String(route.query.redirect ?? '')
+    router.push(/^\/(?![/\\])/.test(redirect) ? redirect : { name: 'dashboard' })
   } catch (e: any) {
     error.value = e.message || 'Login gagal.'
   } finally {

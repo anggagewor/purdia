@@ -11,7 +11,12 @@ import configs from './lib/config'
 // Initialize HTTP client before anything else
 initHttp({
   services: configs,
-  onUnauthorized: () => router.push({ name: 'login' }),
+  onUnauthorized: () => {
+    useAuthStore().clearSession()
+    const { meta, fullPath } = router.currentRoute.value
+    if (meta.guest || meta.public) return
+    router.push({ name: 'login', query: { redirect: fullPath } })
+  },
   onError: (err) => {
     // Lazy-import toast store to avoid circular dep during init
     import('@purdia/toast').then(({ useToastStore }) => {
